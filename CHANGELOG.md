@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 (sign-in fix)
+- Fixed: signing in when the page's JavaScript had not loaded showed raw `{"error":"Invalid input"}`. The form was already built to post without JavaScript, but the sign-in route only accepted JSON. It now also accepts a plain form post and answers with a redirect (to the page, or back to the sign-in page with an error), keeping the safe-redirect rule. JSON sign-in is unchanged.
+- Cause of the JavaScript not loading: opening the dev server by computer name (for example `http://my-pc:3000`) instead of `localhost`. Next.js dev mode blocks other host names unless they are listed. New optional env `DEV_ALLOWED_ORIGINS` (comma separated host names, no port) feeds `allowedDevOrigins` in `next.config.ts`. Only affects `npm run dev`.
+- Tests: 149 total (5 new in `login-form.test.ts`). Mutation-checked: form posts not recognised, open redirect after sign in, unsafe next echoed back, JSON returned to a form, deactivated user allowed. All caught.
+- Not verified: the dev-origin setting itself in a browser (needs a dev server restart with the variable set).
+
 ## 0.6.1 (visual refresh)
 - Changed: new look across the app. Soft tinted light theme (blue-grey page, pale blue-white cards, no pure white), indigo accent, softer cards, a sticky top bar with the current page highlighted, a landing page and sign-in page with the brand mark, colour-coded status pills (Responded, Pending, Viewed, Expired, Cancelled, Satisfied, Unsatisfied, Created, Failed) that always carry the word, pill filters on the Surveys page, accent bars on dashboard cards, tidier tables and forms, focus rings, and dark mode that follows the device setting.
 - Changed: the survey page is phone-first, with two large Satisfied and Unsatisfied tiles with icons, and a full-width submit button. The thank-you page has a tick.

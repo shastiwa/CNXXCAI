@@ -48,6 +48,10 @@ Live Helix (`HELIX_MODE=live`) needs these names in `.env` (values never in the 
 - `REMINDER_MODE`: `off` (default) sends nothing. Reminders also need to be turned on in Admin settings. No live delivery exists yet, so even then the job only reports how many are due.
 - Surveys: `/surveys` shows status and history. Admin and Experience Team can cancel or reopen (reason required).
 
+## Opening the dev server by computer name (v0.6.2)
+`npm run dev` answers only to `localhost`. If you open it as `http://<computer-name>:3000`, the page's scripts are blocked and sign in breaks. Either use `http://localhost:3000`, or add the computer name to `.env` (host name only, no `http://`, no port) and restart the dev server:
+`DEV_ALLOWED_ORIGINS=<computer-name>` (several: comma separated). Dev only; does nothing in production.
+
 ## Dashboard and export (v0.6.0)
 - After pulling: `npm install` (adds `exceljs`). No database change.
 - Admin setting "minimum answers before a score is shown" (default 5) controls when scores appear.

@@ -3,8 +3,10 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 function LoginForm() {
-  const next = useSearchParams().get("next");
-  const [error, setError] = useState("");
+  const params = useSearchParams();
+  const next = params.get("next");
+  // "error" is set when the form was posted without JavaScript and the sign-in failed.
+  const [error, setError] = useState(params.get("error") ? "Invalid email or password" : "");
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -30,6 +32,7 @@ function LoginForm() {
         <p className="muted sub">Sign in to see survey results and recovery cases.</p>
         {/* method="post": if JavaScript fails to start, credentials are never put in the URL or logs. */}
         <form className="card" method="post" action="/api/auth/login" onSubmit={onSubmit}>
+          {next && <input type="hidden" name="next" value={next} />}
           <label htmlFor="email" style={{ marginTop: 0 }}>Email</label>
           <input id="email" name="email" type="email" required autoComplete="username" />
           <label htmlFor="password">Password</label>
