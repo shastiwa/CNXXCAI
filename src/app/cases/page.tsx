@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { ROLES_WORK_CASES } from "@/lib/roles";
+import Badge from "../Badge";
 import Nav from "../Nav";
 import RetryButton from "./RetryButton";
 
@@ -36,7 +37,7 @@ export default async function Cases() {
                   <td>{c.response.invite.supportGroup}</td>
                   <td>{c.response.dissatisfactionReason ?? "-"}</td>
                   <td>
-                    {c.status}
+                    <Badge value={c.status} />
                     {c.lastError && <div className="err">{c.lastError}</div>}
                   </td>
                   <td>{c.bwfCaseNumber ?? "-"}</td>

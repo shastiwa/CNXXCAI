@@ -21,6 +21,7 @@ export default async function SurveyPage({
     const msg = e instanceof HttpError ? e.message : "Something went wrong";
     return (
       <main className="survey">
+        <div className="brandline"><span className="logo" aria-hidden="true">S</span>SolvNow XC AI</div>
         <h1>Survey unavailable</h1>
         <p className="muted">{msg}.</p>
       </main>
@@ -39,6 +40,7 @@ export default async function SurveyPage({
 
   return (
     <main className="survey">
+      <div className="brandline"><span className="logo" aria-hidden="true">S</span>SolvNow XC AI</div>
       <h1>How was your support?</h1>
       <p className="muted">Your request was marked resolved. It takes under a minute.</p>
       <dl className="card details" aria-label="Request details">

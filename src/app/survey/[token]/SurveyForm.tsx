@@ -55,10 +55,12 @@ export default function SurveyForm({
     // method="post": if JavaScript fails to start, comments are never put in the URL or logs.
     <form className="card" method="post" action="/api/survey/submit" onSubmit={onSubmit}>
       <div className="row choice" role="radiogroup" aria-label="Satisfaction">
-        <button type="button" role="radio" aria-checked={sat === "SATISFIED"} className={sat === "SATISFIED" ? "" : "secondary"} onClick={() => setSat("SATISFIED")}>
+        <button type="button" role="radio" aria-checked={sat === "SATISFIED"} className={sat === "SATISFIED" ? "good" : "secondary"} onClick={() => setSat("SATISFIED")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M8 14.2c1 1.4 2.4 2.1 4 2.1s3-.7 4-2.1" /><path d="M9 9.5h.01M15 9.5h.01" /></svg>
           Satisfied
         </button>
         <button type="button" role="radio" aria-checked={sat === "UNSATISFIED"} className={sat === "UNSATISFIED" ? "bad" : "secondary"} onClick={() => setSat("UNSATISFIED")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M8 16.4c1-1.4 2.4-2.1 4-2.1s3 .7 4 2.1" /><path d="M9 9.5h.01M15 9.5h.01" /></svg>
           Unsatisfied
         </button>
       </div>

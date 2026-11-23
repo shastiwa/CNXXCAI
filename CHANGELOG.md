@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 (visual refresh)
+- Changed: new look across the app. Indigo accent, softer cards, a sticky top bar with the current page highlighted, a landing page and sign-in page with the brand mark, colour-coded status pills (Responded, Pending, Viewed, Expired, Cancelled, Satisfied, Unsatisfied, Created, Failed) that always carry the word, pill filters on the Surveys page, accent bars on dashboard cards, tidier tables and forms, focus rings, and dark mode that follows the device setting.
+- Changed: the survey page is phone-first, with two large Satisfied and Unsatisfied tiles with icons, and a full-width submit button. The thank-you page has a tick.
+- Fixed: on a phone the request details box on the survey page had large gaps (label width became label height). This was in the earlier layout too.
+- No logic, data or permission changes. Colours and styles are in `src/app/globals.css`; the pill is `src/app/Badge.tsx`.
+- Checked in the browser (signed in as admin): sign-in, dashboard, Surveys, survey page at phone width, dark mode on Surveys and dashboard. Not checked: Responses, Cases, Admin and landing page in the browser; heatmap colours in dark mode; a real phone; high-contrast mode.
+
 ## 0.6.0 (Phase 1b: dashboard analytics and Excel export)
 - Added: new Dashboard with KPI cards (surveys, responses, response rate, satisfied %, unsatisfied %, still open, expired, cancelled, average hours to answer, cases not yet in BWF, minutes lost), trend charts (day, week, month, quarter, year), breakdowns by support group, service, category and agent, and a support group by service heatmap.
 - Added: filters (survey date range, group, service, category, priority, agent). Filters narrow the viewer's own data; they can never widen it. Bad filters give 400 (API) or a notice (page). `GET /api/dashboard/analytics`.

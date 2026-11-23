@@ -23,17 +23,21 @@ function LoginForm() {
   }
 
   return (
-    <main style={{ maxWidth: 420 }}>
-      <h1>Sign in</h1>
-      {/* method="post": if JavaScript fails to start, credentials are never put in the URL or logs. */}
-      <form className="card" method="post" action="/api/auth/login" onSubmit={onSubmit}>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="username" />
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" />
-        {error && <p className="err" role="alert">{error}</p>}
-        <p><button disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button></p>
-      </form>
+    <main className="auth">
+      <div>
+        <div className="brandline"><span className="logo" aria-hidden="true">S</span>SolvNow XC AI</div>
+        <h1>Welcome back</h1>
+        <p className="muted sub">Sign in to see survey results and recovery cases.</p>
+        {/* method="post": if JavaScript fails to start, credentials are never put in the URL or logs. */}
+        <form className="card" method="post" action="/api/auth/login" onSubmit={onSubmit}>
+          <label htmlFor="email" style={{ marginTop: 0 }}>Email</label>
+          <input id="email" name="email" type="email" required autoComplete="username" />
+          <label htmlFor="password">Password</label>
+          <input id="password" name="password" type="password" required autoComplete="current-password" />
+          {error && <p className="err" role="alert">{error}</p>}
+          <p style={{ marginBottom: 0 }}><button disabled={busy} style={{ width: "100%" }}>{busy ? "Signing in..." : "Sign in"}</button></p>
+        </form>
+      </div>
     </main>
   );
 }

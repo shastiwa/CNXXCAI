@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { canSeeRequesterEmail, listResponses } from "@/services/responses";
+import Badge from "../Badge";
 import Nav from "../Nav";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export default async function Responses({ searchParams }: { searchParams: Promis
                   <td>{r.incidentId}</td>
                   <td>{r.supportGroup}</td>
                   {showEmail && <td>{r.requesterEmail}</td>}
-                  <td className={r.satisfaction === "SATISFIED" ? "" : "err"}>{r.satisfaction}</td>
+                  <td><Badge value={r.satisfaction} /></td>
                   <td>{r.productivityLossMin ?? "-"}</td>
                   <td>{r.dissatisfactionReason ?? "-"}</td>
                   <td>{r.callbackPreference}</td>
