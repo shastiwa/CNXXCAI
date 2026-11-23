@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.6.1 (visual refresh)
-- Changed: new look across the app. Indigo accent, softer cards, a sticky top bar with the current page highlighted, a landing page and sign-in page with the brand mark, colour-coded status pills (Responded, Pending, Viewed, Expired, Cancelled, Satisfied, Unsatisfied, Created, Failed) that always carry the word, pill filters on the Surveys page, accent bars on dashboard cards, tidier tables and forms, focus rings, and dark mode that follows the device setting.
+- Changed: new look across the app. Soft tinted light theme (blue-grey page, pale blue-white cards, no pure white), indigo accent, softer cards, a sticky top bar with the current page highlighted, a landing page and sign-in page with the brand mark, colour-coded status pills (Responded, Pending, Viewed, Expired, Cancelled, Satisfied, Unsatisfied, Created, Failed) that always carry the word, pill filters on the Surveys page, accent bars on dashboard cards, tidier tables and forms, focus rings, and dark mode that follows the device setting.
 - Changed: the survey page is phone-first, with two large Satisfied and Unsatisfied tiles with icons, and a full-width submit button. The thank-you page has a tick.
 - Fixed: on a phone the request details box on the survey page had large gaps (label width became label height). This was in the earlier layout too.
 - No logic, data or permission changes. Colours and styles are in `src/app/globals.css`; the pill is `src/app/Badge.tsx`.
