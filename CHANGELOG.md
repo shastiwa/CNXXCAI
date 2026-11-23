@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 (chart fix)
+- Fixed: a dashboard chart with exactly 2 periods labelled the first period twice, which made React log "two children with the same key" in the browser console. Axis labels now come from `labelIndexes` (`src/lib/chart.ts`), de-duplicated for any number of points. The chart itself drew correctly.
+- Tests: 150 total (1 new). The duplicate was reintroduced on purpose and the test caught it.
+
 ## 0.6.2 (sign-in fix)
 - Fixed: signing in when the page's JavaScript had not loaded showed raw `{"error":"Invalid input"}`. The form was already built to post without JavaScript, but the sign-in route only accepted JSON. It now also accepts a plain form post and answers with a redirect (to the page, or back to the sign-in page with an error), keeping the safe-redirect rule. JSON sign-in is unchanged.
 - Cause of the JavaScript not loading: opening the dev server by computer name (for example `http://my-pc:3000`) instead of `localhost`. Next.js dev mode blocks other host names unless they are listed. New optional env `DEV_ALLOWED_ORIGINS` (comma separated host names, no port) feeds `allowedDevOrigins` in `next.config.ts`. Only affects `npm run dev`.

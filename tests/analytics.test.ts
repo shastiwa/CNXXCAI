@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
+import { labelIndexes } from "@/lib/chart";
 import { db } from "@/lib/db";
 import { getAnalytics, getFilterOptions, loadRows, parseFilters, trend, type Filters } from "@/services/analytics";
 import { buildWorkbook, safeCell } from "@/services/export";
@@ -174,6 +175,17 @@ describe("trends", () => {
     await seed({ inc: "I4", at: Date.UTC(2024, 0, 1) });
     await expect(getAnalytics(admin, f({ grain: "day" }))).rejects.toMatchObject({ status: 400 });
     await expect(getAnalytics(admin, f({ grain: "month" }))).resolves.toBeTruthy();
+  });
+});
+
+describe("chart axis labels", () => {
+  it("picks first, middle and last once each, for every size (duplicates broke React keys with 2 points)", () => {
+    expect(labelIndexes(0)).toEqual([]);
+    expect(labelIndexes(1)).toEqual([0]);
+    expect(labelIndexes(2)).toEqual([0, 1]);
+    expect(labelIndexes(3)).toEqual([0, 1, 2]);
+    expect(labelIndexes(10)).toEqual([0, 4, 9]);
+    for (let n = 0; n <= 60; n++) expect(new Set(labelIndexes(n)).size).toBe(labelIndexes(n).length);
   });
 });
 

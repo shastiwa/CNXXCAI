@@ -1,3 +1,4 @@
+import { labelIndexes } from "@/lib/chart";
 import type { BreakdownRow, HeatCell } from "@/services/analytics";
 
 // Server-rendered SVG, no client code. One series per chart, so no legend is needed: the title names it.
@@ -19,7 +20,7 @@ export function Chart({ title, kind, points, fixedMax, unit }: { title: string; 
   const x = (i: number) => PL + band * i + band / 2;
   const y = (v: number) => PT + (H - PT - PB) * (1 - v / max);
   const ticks = [0, max / 2, max];
-  const labelAt = n <= 1 ? [0] : [0, Math.floor((n - 1) / 2), n - 1];
+  const labelAt = labelIndexes(n);
 
   // Lines break where a period has no answers, instead of joining across the gap.
   const runs: { x: number; y: number }[][] = [];
