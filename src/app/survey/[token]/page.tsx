@@ -4,15 +4,23 @@ import SurveyForm from "./SurveyForm";
 
 export const dynamic = "force-dynamic";
 
+// Codes sent back by the plain form post. Fixed texts only: the link never carries a message.
+const FAILURES: Record<string, string> = {
+  check: "Please check your answers and any attachments, then try again.",
+  large: "The files you attached are too large. Please attach smaller files.",
+  gone: "This survey is no longer available or was already completed.",
+  failed: "Something went wrong. Please try again.",
+};
+
 export default async function SurveyPage({
   params,
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ r?: string }>;
+  searchParams: Promise<{ r?: string; e?: string }>;
 }) {
   const { token } = await params;
-  const { r } = await searchParams;
+  const { r, e: errorCode } = await searchParams;
 
   let ctx: Awaited<ReturnType<typeof getSurveyContext>>;
   try {
@@ -48,7 +56,8 @@ export default async function SurveyPage({
           <div key={k}><dt className="muted">{k}</dt><dd>{v}</dd></div>
         ))}
       </dl>
-      <SurveyForm token={token} initial={initial} reasons={ctx.reasons} uploads={ctx.uploads} />
+      <SurveyForm token={token} initial={initial} reasons={ctx.reasons} uploads={ctx.uploads}
+        initialError={errorCode && Object.hasOwn(FAILURES, errorCode) ? FAILURES[errorCode] : undefined} />
     </main>
   );
 }

@@ -142,12 +142,20 @@ details > summary { cursor:pointer; color:var(--accent); font-weight:500; }
 .details dt { flex:0 0 112px; font-size:13px; }
 .details dd { margin:0; overflow-wrap:anywhere; font-weight:500; }
 .choice { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:6px; }
-.choice button { flex-direction:column; min-height:92px; padding:14px; font-size:16px; border-radius:14px; gap:6px; }
-.choice button svg { width:30px; height:30px; }
-.choice button.secondary { color:var(--text); border-color:var(--line); background:var(--card2); }
-.choice button.secondary:hover:not(:disabled) { border-color:var(--accent); background:var(--accent-soft); }
-.choice button[aria-checked=true] { box-shadow:0 0 0 3px color-mix(in srgb, currentColor 25%, transparent), var(--shadow); }
-.survey form button[type=submit], .survey form > p > button { width:100%; min-height:48px; font-size:16px; }
+/* Tiles are radio buttons, so they work before any script has loaded. */
+.tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:92px; margin:0; padding:14px;
+  border:1px solid var(--line); border-radius:14px; background:var(--card2); color:var(--text); font-size:16px; font-weight:600; text-align:center; cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s; }
+.tile svg { width:30px; height:30px; }
+.tile input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.tile:hover { border-color:var(--accent); background:var(--accent-soft); }
+.tile:has(input:focus-visible) { outline:3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset:2px; }
+.tile.good:has(input:checked) { background:var(--good); border-color:var(--good); color:#fff; box-shadow:var(--shadow); }
+.tile.bad:has(input:checked) { background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:var(--shadow); }
+/* Fields for an Unsatisfied answer only. Shown by CSS, so no script is needed. */
+.unsat-only { display:none; }
+.survey form:has(input[value=UNSATISFIED]:checked) .unsat-only { display:block; }
+.survey form > p > button { width:100%; min-height:48px; font-size:16px; }
 .done { text-align:center; padding-top:56px; }
 .done .tick { width:76px; height:76px; border-radius:50%; margin:0 auto 18px; display:grid; place-items:center; background:var(--good-soft); color:var(--good); }
 .done .tick svg { width:38px; height:38px; }

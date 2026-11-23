@@ -22,6 +22,13 @@ const json = (b: object) => POST(new Request("http://localhost:3000/api/auth/log
 const form = (b: Record<string, string>) =>
   POST(new Request("http://localhost:3000/api/auth/login", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(b).toString() }));
 const cookie = (r: Response) => r.headers.get("set-cookie") ?? "";
+// Redirects must be relative (a path), so they work whatever address the browser used. Resolve against a made-up host to prove it.
+const BASE = "http://other-host.example:3000";
+const at = (r: Response) => {
+  const raw = r.headers.get("location")!;
+  expect(raw.startsWith("/") && !raw.startsWith("//")).toBe(true);
+  return new URL(raw, BASE);
+};
 
 describe("sign in with JavaScript (JSON)", () => {
   it("good password: session cookie and a redirect path; bad password: 401 and no cookie", async () => {
@@ -40,15 +47,15 @@ describe("sign in without JavaScript (plain form post)", () => {
   it("good password: redirect to the page with a session cookie, never JSON", async () => {
     const r = await form({ email: EMAIL, password: PASSWORD });
     expect(r.status).toBe(303);
-    expect(new URL(r.headers.get("location")!).pathname).toBe("/dashboard");
+    expect(at(r).pathname).toBe("/dashboard");
     expect(cookie(r)).toMatch(/^session=.+HttpOnly/i);
   });
 
   it("keeps the page the user wanted, but never an outside address", async () => {
-    expect(new URL((await form({ email: EMAIL, password: PASSWORD, next: "/surveys" })).headers.get("location")!).pathname).toBe("/surveys");
+    expect(at(await form({ email: EMAIL, password: PASSWORD, next: "/surveys" })).pathname).toBe("/surveys");
     for (const evil of ["https://evil.example/x", "//evil.example", "/\\evil.example"]) {
-      const loc = new URL((await form({ email: EMAIL, password: PASSWORD, next: evil })).headers.get("location")!);
-      expect(loc.origin).toBe("http://localhost:3000");
+      const loc = at(await form({ email: EMAIL, password: PASSWORD, next: evil }));
+      expect(loc.origin).toBe(BASE);
       expect(loc.pathname).toBe("/dashboard");
     }
   });
@@ -56,14 +63,14 @@ describe("sign in without JavaScript (plain form post)", () => {
   it("wrong password or bad input: back to the sign-in page with an error flag and no cookie", async () => {
     for (const r of [await form({ email: EMAIL, password: "nope" }), await form({ email: "nobody@example.test", password: "x" }), await form({ email: "bad" })]) {
       expect(r.status).toBe(303);
-      const loc = new URL(r.headers.get("location")!);
+      const loc = at(r);
       expect(loc.pathname).toBe("/login");
       expect(loc.searchParams.get("error")).toBe("1");
       expect(cookie(r)).toBe("");
     }
-    const keep = new URL((await form({ email: EMAIL, password: "nope", next: "/cases" })).headers.get("location")!);
+    const keep = at(await form({ email: EMAIL, password: "nope", next: "/cases" }));
     expect(keep.searchParams.get("next")).toBe("/cases");
-    expect(new URL((await form({ email: EMAIL, password: "nope", next: "https://evil.example" })).headers.get("location")!).searchParams.has("next")).toBe(false);
+    expect(at(await form({ email: EMAIL, password: "nope", next: "https://evil.example" })).searchParams.has("next")).toBe(false);
   });
 
   it("a deactivated user cannot sign in either way", async () => {

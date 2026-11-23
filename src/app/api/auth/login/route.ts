@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { setSessionCookie } from "@/lib/auth";
-import { safeNextPath } from "@/lib/redirect";
+import { safeNextPath, seeOther } from "@/lib/redirect";
 
 const body = z.object({ email: z.string().email(), password: z.string().min(1), next: z.string().nullish() });
 // Compared against when the user does not exist, so response timing stays similar.
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     if (!isForm) return NextResponse.json({ error }, { status });
     const next = typeof nextRaw === "string" ? safeNextPath(nextRaw) : null;
     const q = new URLSearchParams({ error: "1", ...(next && next !== safeNextPath(null) ? { next } : {}) });
-    return NextResponse.redirect(new URL(`/login?${q}`, req.url), 303);
+    return seeOther(`/login?${q}`);
   };
 
   if (!parsed.success) return back("Invalid input", 400);
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   }
   await audit(user.id, "login.ok");
   const res = isForm
-    ? NextResponse.redirect(new URL(safeNextPath(next), req.url), 303)
+    ? seeOther(safeNextPath(next))
     : NextResponse.json({ redirect: safeNextPath(next) });
   await setSessionCookie(res, user.id);
   return res;

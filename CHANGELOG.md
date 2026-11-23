@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.4 (survey works without JavaScript)
+- Fixed: submitting the survey before the page's scripts had loaded (slow connection or VPN, or scripts blocked) sent a plain form post and showed raw `{"error":"Request body must be JSON"}`. The survey form now works either way. The Satisfied and Unsatisfied tiles are real radio buttons, the Unsatisfied-only fields (reason, call back, files) are shown by CSS, and the form posts as multipart to `/api/survey/submit?plain=1`. A plain post answers with a redirect: to the thank-you page, or back to the survey with a short code (`check`, `large`, `gone`, `failed`) that shows a fixed message. A crafted link cannot show chosen text. A plain Satisfied answer drops any reason, call back and files that the hidden fields still held.
+- Fixed: the plain-post and sign-in redirects were built from the server's own host name, so someone who opened the app by computer name or a public address was sent to `localhost`. Redirects are now relative paths (`seeOther` in `src/lib/redirect.ts`), which the browser resolves against the address it used. This also corrects the 0.6.2 sign-in redirect.
+- JavaScript submit is unchanged (JSON or multipart, JSON replies).
+- Tests: 157 total (8 new in `survey-plain.test.ts`; sign-in tests now require a relative Location). Mutation-checked: plain flag ignored, hidden files kept on Satisfied, any value used for the way back, wrong failure code, size check removed, JSON returned to a plain post, absolute redirect restored. All caught.
+- Checked live: plain bad post redirects (303) with the right code from both `localhost` and the machine name; error banner shows; tile click shows the Unsatisfied fields.
+- Not verified: a real browser with JavaScript blocked, submitting a real answer through the plain path, and the cause of the failure you saw (my best explanation is a click before the scripts finished loading; I could not see your network capture).
+
 ## 0.6.3 (chart fix)
 - Fixed: a dashboard chart with exactly 2 periods labelled the first period twice, which made React log "two children with the same key" in the browser console. Axis labels now come from `labelIndexes` (`src/lib/chart.ts`), de-duplicated for any number of points. The chart itself drew correctly.
 - Tests: 150 total (1 new). The duplicate was reintroduced on purpose and the test caught it.
