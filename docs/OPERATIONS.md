@@ -1,7 +1,7 @@
 # Operations
 
 ## Status
-Local sandbox only. **Nothing is deployed yet.** Cloud files exist (v0.7.0) for a Google Cloud Run pilot with mock Helix and fake data; see "Cloud Run pilot" below.
+Pilot deployed on 2026-12-02 to Google Cloud Run. Switched to **live Helix (dev tenant)** the same day (see "Live Helix on the pilot"); BWF stays mock: project `gcp-cnx-use1-sbx-server-pr1` (sandbox), region `us-east1`, service `survey-pilot`, URL https://survey-pilot-61853451595.us-east1.run.app. Image `survey-management:v070`, runs as service account `survey-pilot`. Cloud SQL `survey-pilot` (PostgreSQL 16), bucket `gcp-cnx-use1-sbx-server-pr1-survey-pilot-files`. Checked as the signed-in developer: `/login` and the mock survey page load (200). **Not public yet** (an admin must grant `allUsers` the `roles/run.invoker` role on the service), the first admin is created with the steps below, and file upload to the bucket is not yet tested. No prod service exists.
 
 ## Run locally
 ```bash
@@ -72,8 +72,27 @@ Deploy: `scripts/deploy-pilot.ps1` (parameters at the top of the file). It build
 Env set by the script: `HELIX_MODE=mock`, `BWF_MODE=mock`, `STORAGE_BACKEND=gcs`, `GCS_BUCKET`, `APP_BASE_URL` (must be the service's public address; deploy once, read the URL, then redeploy with it).
 After deploy, check by loading `/login` and `/survey?incident=INC-OK-1&key=key-INC-OK-1&r=SATISFIED`, submit one with a file, and confirm the file appears in the bucket.
 Scheduler: create a Cloud Scheduler job that POSTs `<url>/api/jobs/run` with header `X-Jobs-Secret` (value from `survey-jobs-secret`), for example hourly.
-**Known gap: users.** There is no user-create screen; users come from `prisma/seed.ts`, which writes passwords to a local file. For the pilot, run the seed from your machine against Cloud SQL (Cloud SQL Auth Proxy) with a PostgreSQL-generated client. This is not scripted yet.
+**First admin (v0.7.1).** There is no sign-up screen. Create the first System Administrator with a Cloud Run job that runs `scripts/create-admin.mjs`. The person chooses the password in Cloud Shell and it goes straight into a Secret Manager secret (`survey-admin-password`); it is never printed or logged:
+```bash
+read -rsp "Admin password (12+ chars): " APW; echo; printf '%s' "$APW" | gcloud secrets create survey-admin-password --data-file=-; unset APW
+gcloud run jobs deploy survey-pilot-create-admin --region $R --image $IMAGE --service-account $CSA --set-cloudsql-instances $P:$R:$DB --set-secrets DATABASE_URL=survey-database-url:latest,ADMIN_PASSWORD=survey-admin-password:latest --set-env-vars ADMIN_EMAIL=<email> --command node --args scripts/create-admin.mjs --execute-now --wait
+```
+Running it again resets the password (use `gcloud secrets versions add`). Other users still come from the admin page roles or `prisma/seed.ts` (sandbox only).
 Other gaps: no monitoring or alerts, no backup policy set, and the database push uses `db push` (no migration history).
+
+### Lessons from the first deploy (done through Cloud Shell, because `gcloud` could not be installed on the work PC)
+- New Cloud SQL instances default to the Enterprise Plus edition, which rejects `db-f1-micro`. Create with `--edition=ENTERPRISE`.
+- Granting roles needs an IAM-admin role. Editor (what the developer has) is not enough, and Editor does not let a service read secrets. An admin had to grant `survey-pilot` the roles `cloudsql.client` and `secretmanager.secretAccessor`.
+- Public access also needs an admin (setIamPolicy). Until granted, only signed-in Google users can open the service (test with an identity token: `curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" <url>/login`).
+- The database job (`survey-pilot-dbpush`) ran `prisma db push` against Cloud SQL successfully: the schema works on PostgreSQL.
+- Database has a public IP (reached through the Cloud SQL connector, password in Secret Manager). Review with security before real data.
+
+### Live Helix on the pilot (2026-12-02)
+Service `survey-pilot` runs `HELIX_MODE=live` against the Helix **dev** tenant (`HELIX_BASE_URL` set on the service). Secrets (names only): `survey-helix-username`, `survey-helix-password` (a read-only service account; typed in at the prompt, never in chat or repo). `BWF_MODE` stays `mock` (no live BWF).
+Checked through the Cloud Shell proxy with one real dev incident: the survey form loads for the right key; a wrong key gives only "Survey unavailable / not valid or not available". Not yet checked: unresolved incident, incident with no requester, Helix detail fields (`Assigned Group`, summary, service, and so on; still unverified, shown as "(unknown)" if wrong), and a submit against live data.
+**PII:** opening a live link stores the incident's requester email in the cloud database. Dev tenant data; still treat as sensitive and get approval before the production Helix.
+Change a Helix secret: `gcloud secrets versions add <name> --data-file=-`, then restart: `gcloud run services update survey-pilot --region us-east1 --update-env-vars RESTART=$(date +%s)`.
+Roll back to mock: `gcloud run services update survey-pilot --region us-east1 --update-env-vars HELIX_MODE=mock`.
 
 ## Open blockers
 - Live Helix and BWF endpoints, auth method and field mappings are unknown (#2).

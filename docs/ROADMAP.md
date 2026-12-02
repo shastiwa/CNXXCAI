@@ -62,8 +62,8 @@
 
 ## Phase 2: Operate
 - [x] Cloud Run files: Dockerfile, PostgreSQL schema build, Cloud Storage attachments, deploy script (v0.7.0, untested)
-- [ ] Create the GCP resources, deploy the pilot with mock data, and check it
-- [ ] Run the tests against real PostgreSQL
+- [x] Create the GCP resources and deploy the pilot with mock data (2026-12-02). Open: public access, first user, upload check
+- [ ] Run the full test suite against real PostgreSQL (the schema itself pushed fine)
 - [ ] Pilot user setup (no user-create screen yet)
 - [ ] Monitoring, backups, production service
 - [ ] Add a CIO-specific `/cio` view (architecture mentions it; today CIO uses the dashboard)

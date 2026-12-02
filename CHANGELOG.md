@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 (pilot deployed, first-admin script)
+- Added `scripts/create-admin.mjs`: creates or resets one System Administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters, never printed, written to the audit log). Needed because the app has no sign-up screen and a new database has no users. Tests: 167 total (6 new in `create-admin.test.ts`); mutation-checked (short passwords allowed makes a test fail).
+- Deployed the pilot to Cloud Run (see OPERATIONS.md). Verified: the Docker image builds, `prisma db push` runs on real PostgreSQL, the service starts with secrets from Secret Manager, `/login` and a mock survey page return 200.
+- Switched the pilot to live Helix (dev tenant) with secrets in Secret Manager. Verified with a real dev incident: correct key opens the form, wrong key is refused.
+- Verified: admin sign-in through the proxy.
+- Still not verified: public access (needs an admin), file upload to the bucket, the hourly job, live detail fields, unresolved-incident and no-requester cases.
+
 ## 0.7.0 (cloud-ready, not yet deployed)
 - Added: attachments go through a store (`src/services/storage.ts`). `STORAGE_BACKEND=local` (default, unchanged) keeps files in `UPLOAD_DIR`; `STORAGE_BACKEND=gcs` with `GCS_BUCKET` keeps them in a private Cloud Storage bucket, using the Cloud Run service account (no key file). Needed because a Cloud Run disk is wiped on restart. New dependency `@google-cloud/storage`.
 - Added: PostgreSQL build. `scripts/make-pg-schema.mjs` writes `prisma/schema.postgres.prisma` (gitignored) from `schema.prisma`, so dev and tests stay on SQLite and there is one schema to edit.
