@@ -21,6 +21,9 @@ const schema = z.object({
   HELIX_DETAIL_FIELDS: z.string().optional(),
   // Where survey attachments are stored (outside the web root). Never serve this folder directly.
   UPLOAD_DIR: z.string().min(1).default("uploads"),
+  // "local" keeps files in UPLOAD_DIR. "gcs" keeps them in a private Cloud Storage bucket (needed on Cloud Run, whose disk is wiped).
+  STORAGE_BACKEND: z.enum(["local", "gcs"]).default("local"),
+  GCS_BUCKET: z.string().min(1).optional(),
   // How reminders are delivered. "off" sends nothing (the job only reports what is due). "mock" is for tests.
   // No live delivery exists yet: it needs an email or Helix notification method.
   REMINDER_MODE: z.enum(["off", "mock"]).default("off"),
@@ -28,9 +31,14 @@ const schema = z.object({
   JOBS_SECRET: z.string().min(16).optional(),
 });
 
-let cached: z.infer<typeof schema> | undefined;
+const checked = schema.refine((v) => v.STORAGE_BACKEND !== "gcs" || !!v.GCS_BUCKET, {
+  message: "GCS_BUCKET is required when STORAGE_BACKEND=gcs",
+  path: ["GCS_BUCKET"],
+});
+
+let cached: z.infer<typeof checked> | undefined;
 
 /** Validated env, read lazily so `next build` works without secrets. */
 export function env() {
-  return (cached ??= schema.parse(process.env));
+  return (cached ??= checked.parse(process.env));
 }

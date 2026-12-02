@@ -8,3 +8,5 @@ next-env.d.ts
 .seed-credentials.txt
 uploads/
 .test-uploads/
+
+prisma/schema.postgres.prisma

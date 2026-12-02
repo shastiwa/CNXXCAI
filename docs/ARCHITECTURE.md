@@ -231,3 +231,16 @@ No new tables. Scope always comes first, so a filter can only narrow what the ro
 ## 6. Connector abstraction
 
 Business logic depends only on `HelixConnector` / `BwfConnector` interfaces (`connectors/types.ts`). A factory selects mock or live from `HELIX_MODE` / `BWF_MODE`. `HelixConnector.getIncident` is read-only (live: Helix REST, JWT login, `HPD:Help Desk` query; field names in `HELIX_FIELDS` are unverified defaults). The live Helix connector is built and tested against a fake Helix server only; it has not been run against a real Helix. The live BWF adapter is still a placeholder — see issue #2.
+
+## Cloud deployment (planned, v0.7.0 files exist, not deployed)
+```mermaid
+flowchart LR
+  U[Requester / staff browser] --> CR[Cloud Run: survey-pilot]
+  CR --> SQL[(Cloud SQL PostgreSQL)]
+  CR --> GCS[(Private Cloud Storage bucket: attachments)]
+  CR -. mock now, live later .-> H[Helix / BWF]
+  SCH[Cloud Scheduler] -->|POST /api/jobs/run + X-Jobs-Secret| CR
+  SM[Secret Manager] --> CR
+  JOB[Cloud Run job: db push] --> SQL
+```
+Same image for pilot and prod. Database changes run in the job, not at container start. Local dev stays on SQLite and a local `uploads/` folder.

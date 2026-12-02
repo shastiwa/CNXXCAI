@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.*
+*.db
+*.db-journal
+uploads
+.test-uploads
+.seed-credentials.txt
+.git
+tests
+docs

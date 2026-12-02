@@ -61,5 +61,9 @@
 - [ ] Sync responses back to Helix and create follow-up records (needs Helix write endpoints and field names)
 
 ## Phase 2: Operate
-- [ ] Deployment, monitoring, backups (see OPERATIONS.md)
+- [x] Cloud Run files: Dockerfile, PostgreSQL schema build, Cloud Storage attachments, deploy script (v0.7.0, untested)
+- [ ] Create the GCP resources, deploy the pilot with mock data, and check it
+- [ ] Run the tests against real PostgreSQL
+- [ ] Pilot user setup (no user-create screen yet)
+- [ ] Monitoring, backups, production service
 - [ ] Add a CIO-specific `/cio` view (architecture mentions it; today CIO uses the dashboard)

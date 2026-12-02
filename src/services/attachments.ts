@@ -1,9 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { HttpError } from "@/lib/auth";
-import { env } from "@/lib/env";
 import type { AppSettings } from "./settings";
+import { store } from "./storage";
 
 export interface UploadedFile {
   name: string;
@@ -72,22 +71,17 @@ export function validateFiles(files: UploadedFile[], s: Pick<AppSettings, "maxFi
   });
 }
 
-// The upload folder is set at run time (UPLOAD_DIR) and is not part of the app code, so the build
-// must not try to trace it into the deployment.
-const dir = () => path.resolve(/*turbopackIgnore: true*/ process.cwd(), env().UPLOAD_DIR);
-
-function pathFor(storageKey: string) {
+const key = (storageKey: string) => {
   if (!KEY_PATTERN.test(storageKey)) throw new Error("invalid storage key");
-  return path.join(/*turbopackIgnore: true*/ dir(), storageKey);
-}
+  return storageKey;
+};
 
 /** Writes the files. If one write fails, the ones already written are removed. */
 export async function writeFiles(files: UploadedFile[], stored: StoredFile[]) {
-  await mkdir(dir(), { recursive: true });
   const done: string[] = [];
   try {
     for (let i = 0; i < files.length; i++) {
-      await writeFile(pathFor(stored[i].storageKey), files[i].bytes, { flag: "wx" });
+      await store().put(key(stored[i].storageKey), files[i].bytes);
       done.push(stored[i].storageKey);
     }
   } catch (e) {
@@ -97,9 +91,9 @@ export async function writeFiles(files: UploadedFile[], stored: StoredFile[]) {
 }
 
 export async function removeFiles(keys: string[]) {
-  await Promise.all(keys.map((k) => rm(pathFor(k), { force: true }).catch(() => undefined)));
+  await Promise.all(keys.map((k) => store().remove(key(k)).catch(() => undefined)));
 }
 
 export async function readStoredFile(storageKey: string): Promise<Buffer> {
-  return readFile(pathFor(storageKey));
+  return store().get(key(storageKey));
 }

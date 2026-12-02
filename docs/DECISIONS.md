@@ -71,3 +71,6 @@ The job decides who is due (open, SENT or VIEWED, not expired, under the maximum
 
 ## ADR-008: Test DB is a deleted-and-recreated file
 `prisma db push --force-reset` is refused when run by an AI agent and is destructive. Tests delete `prisma/test.db` and run a plain `db push` instead.
+
+## ADR-021: One schema, a generated PostgreSQL copy, and a file store
+Cloud Run needs PostgreSQL and cannot keep files on its disk. Dev and tests have no PostgreSQL, so `prisma/schema.prisma` stays on SQLite and `scripts/make-pg-schema.mjs` swaps the provider line to make the cloud copy at image build time. Why not switch the schema: every test run and every developer would need PostgreSQL. Risk: SQLite-only behaviour could hide a PostgreSQL problem, so run the tests against PostgreSQL before production. Attachments sit behind a small `FileStore` (local disk or Cloud Storage) chosen by `STORAGE_BACKEND`; the database already stores only a random key, so no data change. Database changes run as a separate Cloud Run job, not at container start, so several instances never push at once.

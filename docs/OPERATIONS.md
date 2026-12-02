@@ -1,7 +1,7 @@
 # Operations
 
 ## Status
-Local sandbox only. Nothing is deployed.
+Local sandbox only. **Nothing is deployed yet.** Cloud files exist (v0.7.0) for a Google Cloud Run pilot with mock Helix and fake data; see "Cloud Run pilot" below.
 
 ## Run locally
 ```bash
@@ -63,6 +63,17 @@ Live Helix (`HELIX_MODE=live`) needs these names in `.env` (values never in the 
 
 ## Mock behaviour
 An incident id containing `FAIL` makes the mock BWF fail, to test the retry path.
+
+## Cloud Run pilot (v0.7.0, untested)
+Mock Helix and BWF, fake data only. **Do not load real requester emails or comments until hosting, access and retention are approved.**
+One-time setup (you or the cloud admin): GCP project, Artifact Registry repo, Cloud SQL PostgreSQL instance and database, a private Cloud Storage bucket (no public access), and a service account with Cloud SQL Client, Storage Object Admin on that bucket only, and Secret Manager Secret Accessor.
+Secrets (names only; create them in Secret Manager): `survey-database-url`, `survey-session-secret`, `survey-helix-webhook-secret`, `survey-jobs-secret`. Retrieve with `gcloud secrets versions access latest --secret=<name>`.
+Deploy: `scripts/deploy-pilot.ps1` (parameters at the top of the file). It builds the image, runs the database push as a job, then deploys the service. Same image for prod later (`-Service survey-prod`), after the pilot is checked.
+Env set by the script: `HELIX_MODE=mock`, `BWF_MODE=mock`, `STORAGE_BACKEND=gcs`, `GCS_BUCKET`, `APP_BASE_URL` (must be the service's public address; deploy once, read the URL, then redeploy with it).
+After deploy, check by loading `/login` and `/survey?incident=INC-OK-1&key=key-INC-OK-1&r=SATISFIED`, submit one with a file, and confirm the file appears in the bucket.
+Scheduler: create a Cloud Scheduler job that POSTs `<url>/api/jobs/run` with header `X-Jobs-Secret` (value from `survey-jobs-secret`), for example hourly.
+**Known gap: users.** There is no user-create screen; users come from `prisma/seed.ts`, which writes passwords to a local file. For the pilot, run the seed from your machine against Cloud SQL (Cloud SQL Auth Proxy) with a PostgreSQL-generated client. This is not scripted yet.
+Other gaps: no monitoring or alerts, no backup policy set, and the database push uses `db push` (no migration history).
 
 ## Open blockers
 - Live Helix and BWF endpoints, auth method and field mappings are unknown (#2).

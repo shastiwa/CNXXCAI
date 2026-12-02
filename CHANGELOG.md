@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (cloud-ready, not yet deployed)
+- Added: attachments go through a store (`src/services/storage.ts`). `STORAGE_BACKEND=local` (default, unchanged) keeps files in `UPLOAD_DIR`; `STORAGE_BACKEND=gcs` with `GCS_BUCKET` keeps them in a private Cloud Storage bucket, using the Cloud Run service account (no key file). Needed because a Cloud Run disk is wiped on restart. New dependency `@google-cloud/storage`.
+- Added: PostgreSQL build. `scripts/make-pg-schema.mjs` writes `prisma/schema.postgres.prisma` (gitignored) from `schema.prisma`, so dev and tests stay on SQLite and there is one schema to edit.
+- Added: `Dockerfile`, `.dockerignore`, `scripts/deploy-pilot.ps1` (pilot Cloud Run service plus a database-push job). Mock Helix and BWF only.
+- Tests: 161 total (4 new in `storage.test.ts`). Mutation-checked: removing the `GCS_BUCKET` rule makes the test fail.
+- Checked: lint, build, all tests, the built app answers `/login` and a mock survey link.
+- **Not verified:** the Docker build, the PostgreSQL schema against a real PostgreSQL (it only passes `prisma validate`), the Cloud Storage code against a real bucket, and the deploy script. No Docker, gcloud or PostgreSQL on this machine.
+
 ## 0.6.4 (survey works without JavaScript)
 - Fixed: submitting the survey before the page's scripts had loaded (slow connection or VPN, or scripts blocked) sent a plain form post and showed raw `{"error":"Request body must be JSON"}`. The survey form now works either way. The Satisfied and Unsatisfied tiles are real radio buttons, the Unsatisfied-only fields (reason, call back, files) are shown by CSS, and the form posts as multipart to `/api/survey/submit?plain=1`. A plain post answers with a redirect: to the thank-you page, or back to the survey with a short code (`check`, `large`, `gone`, `failed`) that shows a fixed message. A crafted link cannot show chosen text. A plain Satisfied answer drops any reason, call back and files that the hidden fields still held.
 - Fixed: the plain-post and sign-in redirects were built from the server's own host name, so someone who opened the app by computer name or a public address was sent to `localhost`. Redirects are now relative paths (`seeOther` in `src/lib/redirect.ts`), which the browser resolves against the address it used. This also corrects the 0.6.2 sign-in redirect.
